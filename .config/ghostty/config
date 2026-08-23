@@ -26,7 +26,7 @@ linux-cgroup = always
 scrollback-limit = 16777216
 
 # Tmux by default
-command = tmux
+command = dvtm
 
 ### Keybindings
 keybind = ctrl+shift+ =toggle_tab_overview
