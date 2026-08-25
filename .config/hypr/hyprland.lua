@@ -200,7 +200,8 @@ mbind("ALT + E", hl.dsp.exit(), locked)
 
 mbind("P", apply_monitor_profile, locked)
 
-mexec("Q", H .. "/.local/bin/gpu-env ghostty")
+mexec("Q", H .. "/.local/bin/gpu-env kitty")
+-- mexec("Q", H .. "/.local/bin/gpu-env ghostty")
 local type_clipboard = [=[
 export YDOTOOL_SOCKET="${YDOTOOL_SOCKET:-$XDG_RUNTIME_DIR/.ydotool_socket}"
 command -v wl-paste >/dev/null || { notify-send "Clipboard typer" "wl-paste is not installed"; exit; }
