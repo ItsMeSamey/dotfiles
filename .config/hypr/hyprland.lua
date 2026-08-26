@@ -117,15 +117,21 @@ hl.config({
     group = { groupbar = { enabled = false } },
 
     misc = {
-        force_default_wallpaper = 0,
-        animate_mouse_windowdragging = true,
+        force_default_wallpaper = 1,
+        disable_hyprland_logo = true,
+        disable_splash_rendering = true,
+        animate_mouse_windowdragging = false,
         enable_swallow = true,
+    },
+
+    render = {
+        direct_scanout = 1,
+        xp_mode = true,
     },
 
     binds = { scroll_event_delay = 200, workspace_back_and_forth = true },
     xwayland = { force_zero_scaling = true, create_abstract_socket = true },
     opengl = { nvidia_anti_flicker = false },
-    render = { direct_scanout = 1 },
 
     cursor = {
         no_hardware_cursors = 0,
