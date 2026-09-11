@@ -6,12 +6,16 @@ elif [[ $- != *i* ]]; then
 fi
 
 PASSWD=toor
-TERM=xterm-ghostty
+TERM=xterm-kitty
 # TERM=xterm-256color
 
 shopt -s histappend
 
-PS1='\[\e[1;32m\]\w\[\e[0m\] \[\e[1;34m\]❯❯\[\e[0m\] ' #\033[s\r\033[$(($COLUMNS-8))C$(date +%-H:%0M:%0S)\033[u'
+if [[ -n ${CONTAINER_NAME:-} ]]; then
+  PS1="\[\e[1;31m\][${CONTAINER_NAME}]\[\e[0m\] \[\e[1;32m\]\w\[\e[0m\] \[\e[1;34m\]❯❯\[\e[0m\] "
+else
+  PS1='\[\e[1;32m\]\w\[\e[0m\] \[\e[1;34m\]❯❯\[\e[0m\] '
+fi
 HISTCONTROL=ignoreboth
 HISTFILESIZE=10000000
 HISTSIZE=10000000
