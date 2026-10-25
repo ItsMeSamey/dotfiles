@@ -168,7 +168,7 @@ hl.gesture({ fingers = 4, direction = "horizontal", action = "move" })
 hl.gesture({ fingers = 4, direction = "pinch", action = "special", workspace_name = "G4" })
 
 -- Lid / workspaces
-hl.bind("switch:on:Lid Switch", exec("systemctl suspend-then-hibernate"), locked)
+-- hl.bind("switch:on:Lid Switch", exec("systemctl suspend-then-hibernate"), locked)
 mbind("S", hl.dsp.workspace.toggle_special("S"))
 mbind("SHIFT + S", hl.dsp.window.move({ workspace = "special:S", follow = true }))
 
