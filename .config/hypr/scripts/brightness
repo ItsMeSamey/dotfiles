@@ -16,11 +16,21 @@ brightness_max=100
 worker_idle_seconds=3
 
 active_monitor() {
-  hyprctl -j activeworkspace 2>/dev/null | jq -r '.monitor // empty'
+  local workspace
+  workspace="$(hyprctl -j activeworkspace 2>/dev/null)" || return 1
+  /usr/bin/python3 -c '
+import json
+import sys
+
+monitor = json.load(sys.stdin).get("monitor")
+if not isinstance(monitor, str) or not monitor:
+    sys.exit("Hyprland reported no active monitor")
+print(monitor)
+' <<<"$workspace"
 }
 
 backend() {
-  case "${1:-$(active_monitor)}" in
+  case "$1" in
     HDMI-*|DP-*) printf 'ddc\n' ;;
     *)          printf 'backlight\n' ;;
   esac
@@ -86,7 +96,7 @@ worker() {
       case "$op" in '+' ) ((delta += 1)) ;; '-' ) ((delta -= 1)) ;; esac
     done
     (( delta == 0 )) && continue
-    monitor="$(active_monitor)"
+    monitor="$(active_monitor)" || continue
     kind="$(backend "$monitor")"
     identity="$kind:$monitor"
     value="$(cached_brightness "$identity" || true)"
@@ -117,7 +127,7 @@ enqueue() {
 
   # Update the UI before touching the hardware queue.  This path performs no
   # DDC/backlight query, so every keypress reaches wob immediately.
-  monitor="$(active_monitor)"
+  monitor="$(active_monitor)" || return 1
   kind="$(backend "$monitor")"
   identity="$kind:$monitor"
   exec 5>>"$cache_lock"

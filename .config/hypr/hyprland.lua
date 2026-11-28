@@ -57,7 +57,8 @@ end
 local gpu_env_args = table.concat(gpu_env_names, " ")
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd(scripts .. "brightness start & " .. scripts .. "contrast start & exec hypridle")
+    hl.exec_cmd("xset b off")
+    hl.exec_cmd(scripts .. "brightness start & " .. scripts .. "contrast start")
 
     hl.exec_cmd([=[
         rm -f /tmp/wobpipe
@@ -84,12 +85,13 @@ hl.on("hyprland.start", function()
 end)
 
 -- Monitors
+-- Keep HDMI in SDR even when a fullscreen client can use direct scanout.
 local function apply_monitor_profile()
     if gpu_primary == "intel" then
         hl.monitor({ output = "eDP-1", mode = "1920x1080@60.20", position = "0x0", scale = 1 })
-        hl.monitor({ output = "HDMI-A-1", mode = "3840x2160@60", position = "0x0", scale = 1, mirror = "eDP-1" })
+        hl.monitor({ output = "HDMI-A-1", mode = "3840x2160@60", position = "0x0", scale = 1, mirror = "eDP-1", supports_hdr = -1 })
     else
-        hl.monitor({ output = "HDMI-A-1", mode = "3840x2160@60", position = "0x0", scale = 2 })
+        hl.monitor({ output = "HDMI-A-1", mode = "3840x2160@60", position = "0x0", scale = 2, supports_hdr = -1 })
         hl.monitor({ output = "eDP-1", disabled = true })
     end
     hl.monitor({ output = "", disabled = true })
@@ -104,6 +106,7 @@ hl.config({
     animations = { enabled = false },
 
     input = {
+        sensitivity = -0.50,
         repeat_rate = 40,
         repeat_delay = 190,
         scroll_method = "2fg",
@@ -125,6 +128,7 @@ hl.config({
     },
 
     render = {
+        cm_auto_hdr = 0,
         direct_scanout = 1,
         xp_mode = true,
     },
@@ -199,8 +203,7 @@ end
 -- Commands
 mexec("X", "cd ~/projects/ai/stt && uv run start.py")
 mexec("Z", "cd ~/projects/ai/stt && uv run stop.py")
-mexec("L", "hyprlock")
-mexec("SHIFT + M", "hyprlock --immediate --quiet & systemctl hibernate", locked)
+mexec("SHIFT + M", "systemctl hibernate", locked)
 mexec("CTRL + M", "sudo -n efibootmgr -n 0002 && systemctl hibernate", locked)
 mbind("ALT + E", hl.dsp.exit(), locked)
 
