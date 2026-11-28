@@ -16,17 +16,11 @@ contrast_max=100
 worker_idle_seconds=3
 
 active_monitor() {
-  local workspace
-  workspace="$(hyprctl -j activeworkspace 2>/dev/null)" || return 1
-  /usr/bin/python3 -c '
-import json
-import sys
-
-monitor = json.load(sys.stdin).get("monitor")
-if not isinstance(monitor, str) or not monitor:
-    sys.exit("Hyprland reported no active monitor")
-print(monitor)
-' <<<"$workspace"
+  local workspace monitor
+  workspace="$(hyprctl activeworkspace 2>/dev/null)" || return 1
+  monitor="$(grep -oE ' on monitor [^[:space:]:]+:$' <<<"${workspace%%$'\n'*}")" || return 1
+  monitor="${monitor# on monitor }"
+  printf '%s\n' "${monitor%:}"
 }
 
 is_ddc_monitor() {
