@@ -112,7 +112,7 @@ hl.config({
         scroll_method = "2fg",
         special_fallthrough = true,
         emulate_discrete_scroll = 2,
-        scroll_factor = 4.5,
+        scroll_factor = 1.5,
         touchpad = { disable_while_typing = false, natural_scroll = true, drag_lock = 1 },
     },
 
