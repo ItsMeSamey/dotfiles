@@ -1,6 +1,6 @@
-_start_hyprland=false
+_start_desktop=false
 if [[ "$(tty)" == "/dev/tty1" ]]; then
-  _start_hyprland=true
+  _start_desktop=true
 elif [[ $- != *i* ]]; then
   return
 fi
@@ -67,7 +67,7 @@ alias chrome="brave"
 export DOCKER_BUILDKIT=1
 
 # Select the desktop GPU with `gpu-select intel` or `gpu-select nvidia`.
-# A new Hyprland session is required for the compositor itself to change GPU.
+# A new my-wm session is required for the compositor itself to change GPU.
 _gpu_config="$HOME/.config/gpu-primary"
 if [ -r "$_gpu_config" ]; then
   . "$_gpu_config"
@@ -76,9 +76,6 @@ export GPU_PRIMARY="${GPU_PRIMARY:-nvidia}"
 
 case "$GPU_PRIMARY" in
   nvidia)
-    # The RTX 3050 (HDMI-A-1). Restrict Hyprland to it so it does
-    # not attempt the unstable NVIDIA -> Intel DMA-BUF blit path.
-    export AQ_DRM_DEVICES="$HOME/.config/hypr/drm-nvidia"
     export DRI_PRIME=1
     export __NV_PRIME_RENDER_OFFLOAD=1
     export __GLX_VENDOR_LIBRARY_NAME=nvidia
@@ -89,8 +86,6 @@ case "$GPU_PRIMARY" in
     unset GBM_BACKEND LIBVA_DRIVER_NAME
     ;;
   intel)
-    # Keep Intel primary, but expose NVIDIA as well because HDMI-A-1 is wired to it.
-    export AQ_DRM_DEVICES="$HOME/.config/hypr/drm-intel:$HOME/.config/hypr/drm-nvidia"
     export DRI_PRIME=0
     export __NV_PRIME_RENDER_OFFLOAD=0
     export __GLX_VENDOR_LIBRARY_NAME=mesa
@@ -105,11 +100,16 @@ case "$GPU_PRIMARY" in
 esac
 unset _gpu_config
 
-if [[ $_start_hyprland == true ]]; then
-  unset _start_hyprland
-  exec start-hyprland
+if [[ $_start_desktop == true ]]; then
+  unset _start_desktop
+  if [[ -x /usr/local/bin/my-wm ]]; then
+    if RUST_LOG=warn /usr/local/bin/my-wm --native; then
+      exit 0
+    fi
+    printf "my-wm exited with an error. Returning to the shell.\n" >&2
+  fi
 fi
-unset _start_hyprland
+unset _start_desktop
 
 alias p="python3"
 alias anon="sudo su -c 'networkctl down wlp4s0 && macchanger -r wlp4s0 && networkctl up wlp4s0'"
@@ -266,8 +266,4 @@ nvidia-stop() {
   else
     printf 'nvidia-stop: NVIDIA GPU already removed\n' >&2
   fi
-}
-
-fps() {
-  hyprctl keyword monitor "eDP-1,1920x1080@$1,0x0,1"
 }
