@@ -1,9 +1,4 @@
-_start_desktop=false
-if [[ "$(tty)" == "/dev/tty1" ]]; then
-  _start_desktop=true
-elif [[ $- != *i* ]]; then
-  return
-fi
+[[ $- == *i* ]] || return
 
 PASSWD=toor
 TERM=xterm-kitty
@@ -67,7 +62,7 @@ alias chrome="brave"
 export DOCKER_BUILDKIT=1
 
 # Select the desktop GPU with `gpu-select intel` or `gpu-select nvidia`.
-# A new my-wm session is required for the compositor itself to change GPU.
+# A new mywm session is required for the compositor itself to change GPU.
 _gpu_config="$HOME/.config/gpu-primary"
 if [ -r "$_gpu_config" ]; then
   . "$_gpu_config"
@@ -99,17 +94,6 @@ case "$GPU_PRIMARY" in
     ;;
 esac
 unset _gpu_config
-
-if [[ $_start_desktop == true ]]; then
-  unset _start_desktop
-  if [[ -x /usr/local/bin/my-wm ]]; then
-    if RUST_LOG=warn /usr/local/bin/my-wm --native; then
-      exit 0
-    fi
-    printf "my-wm exited with an error. Returning to the shell.\n" >&2
-  fi
-fi
-unset _start_desktop
 
 alias p="python3"
 alias anon="sudo su -c 'networkctl down wlp4s0 && macchanger -r wlp4s0 && networkctl up wlp4s0'"

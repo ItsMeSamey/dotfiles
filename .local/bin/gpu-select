@@ -11,4 +11,4 @@ case "$gpu" in
 esac
 
 printf 'GPU_PRIMARY=%s\n' "$gpu" > "$HOME/.config/gpu-primary"
-printf 'Selected %s. Restart applications; log out and in to move my-wm itself.\n' "$gpu"
+printf 'Selected %s. Restart applications; log out and in to move mywm itself.\n' "$gpu"
